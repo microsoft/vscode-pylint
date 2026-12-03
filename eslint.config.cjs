@@ -24,4 +24,22 @@ module.exports = [
             semi: "warn",
         },
     },
+    {
+        files: ['build/setup*.js', 'build/normalize-package-lock*.js', 'build/postinstall.js', 'build/lifecycle.test.js'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'commonjs',
+            globals: {
+                __dirname: 'readonly',
+                console: 'readonly',
+                process: 'readonly',
+                URL: 'readonly',
+                AbortController: 'readonly',
+            },
+        },
+        rules: {
+            'no-unused-vars': 'error',
+            'no-undef': 'error',
+        },
+    },
 ];

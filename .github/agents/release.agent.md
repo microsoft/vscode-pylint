@@ -35,6 +35,9 @@ without explicit authorization.
 - The release PR must change **only the top-level `version` in root
   `package.json`**. Do not include dependencies, lockfiles, changelogs, workflow
   fixes, agent instructions, or other files. Land those separately first.
+- Release PRs must originate from a branch in this upstream repository, not a
+  fork. The PR's head and base repositories must match. **Release PR / Release**
+  skips fork-originated PRs, even when opened by a maintainer.
 - The PR creator must have current repository **write, maintain, or admin**
   permission. The action checks the GitHub PR creator, not Git commit authorship
   or the person merging the PR; do not spoof identity or bypass this check.
@@ -79,8 +82,8 @@ after release authorization and the repository's required reviews.
 
 ## 3. Verify automated branch creation and Azure publishing
 
-After merge, `.github\workflows\release-pr-release.yml` runs on a merged
-`pull_request_target` closed event. The shared
+After merge, `.github\workflows\release-pr-release.yml` runs on a merged,
+same-repository `pull_request` closed event. The shared
 [release-pr action](https://github.com/microsoft/vscode-python-ci/tree/main/actions/release-pr)
 revalidates the candidate and author, creates the stable manifest from the exact
 merged source, and pushes the finished `release/<STABLE_VERSION>` branch.
@@ -103,6 +106,23 @@ Report publication only after the publish pipeline succeeds and the expected
 stable version is available in the Marketplace; a release branch, GitHub release,
 or pending build alone is not proof.
 
+## Testing release pipelines with `release/0.0.0`
+
+`release/0.0.0` is a reserved test branch for exercising the stable pipeline
+without releasing. Pushes to it trigger `build/azure-devdiv-pipeline.stable.yml`,
+which stamps the version as `0.0.0` and forces `publishExtension` off. The build
+and package stages run; the validation gate, signing, GitHub tag/release
+creation, and Marketplace publishing are skipped.
+
+- Use it only to test pipeline or build changes, never for a real release. The
+  release-PR automation never creates or updates it.
+- It is the only `release/*` branch that may be created or force-updated
+  manually. Confirm with the user first, because every push queues an Azure
+  build:
+  `git push <UPSTREAM_REMOTE> <COMMIT>:refs/heads/release/0.0.0 --force`
+- Never open PRs into `release/0.0.0` or merge it elsewhere. A green run proves
+  only that the build and packaging succeeded, not that anything was published.
+
 ## Delays, failures, and recovery
 
 - GitHub-hosted runners and Azure builds can queue. Check run/job status before
@@ -115,7 +135,7 @@ or pending build alone is not proof.
 - Branch creation is **create-only**. Never rerun a successful release job when
   its target ref exists, even at the same commit, and never overwrite or delete
   that ref to make a retry pass.
-- Do not manually create release branches or tags, put a stable version on
-  `main`, make another version bump just to retrigger, or publish locally as a
-  workaround. Stop and obtain a separately reviewed recovery plan if automation
-  cannot safely complete.
+- Do not manually create release branches (other than the `release/0.0.0` test
+  branch) or tags, put a stable version on `main`, make another version bump
+  just to retrigger, or publish locally as a workaround. Stop and obtain a
+  separately reviewed recovery plan if automation cannot safely complete.

@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 
 import * as path from 'path';
-import { resolveExtensionRoot, ToolConfig } from '@vscode/common-python-lsp';
+import { resolveExtensionRoot, ToolConfig } from '../../external/vscode-common-python-lsp/typescript/dist';
 
 export const EXTENSION_ROOT_DIR = resolveExtensionRoot(__dirname);
 
@@ -14,6 +14,7 @@ export const MINIMUM_PYTHON_MINOR = 10;
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const PYLINT_TOOL_CONFIG: ToolConfig = {
     toolId: 'pylint',
+    workspaceEnablementSetting: 'enabled',
     toolDisplayName: 'Pylint',
     toolModule: 'pylint',
     minimumPythonVersion: { major: MINIMUM_PYTHON_MAJOR, minor: MINIMUM_PYTHON_MINOR },

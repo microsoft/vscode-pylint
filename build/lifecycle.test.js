@@ -292,6 +292,33 @@ test('Windows launches remove inherited casing aliases and retain later env-file
     assert.deepEqual(f.environment, inherited);
 });
 
+test('workspace settings forward python.analysis.extraPaths to the server', async () => {
+    const toolConfig = load(
+        'out/common/constants.js',
+        { '../../external/vscode-common-python-lsp/typescript/dist': { resolveExtensionRoot: () => root } },
+        { __dirname: path.join(root, 'out', 'common') },
+    ).PYLINT_TOOL_CONFIG;
+    const workspace = { name: 'ws', uri: { fsPath: root, toString: () => 'file:///ws' } };
+    const values = { python: { 'analysis.extraPaths': ['/extra/lib'] }, pylint: {} };
+    const { getWorkspaceSettings } = load(
+        'external/vscode-common-python-lsp/typescript/dist/settings.js',
+        {
+            vscode: {},
+            './logging': { traceLog() {}, traceWarn() {} },
+            './vscodeapi': {
+                getConfiguration: (section) => ({
+                    get: (key, fallback) => values[section]?.[key] ?? fallback,
+                }),
+                getWorkspaceFolder: () => workspace,
+                getWorkspaceFolders: () => [workspace],
+            },
+        },
+        { process },
+    );
+    const settings = await getWorkspaceSettings('pylint', workspace, toolConfig);
+    assert.deepEqual(Array.from(settings.extraPaths), ['/extra/lib']);
+});
+
 test('new clients receive initial score/status notifications and retire registrations on replacement/shutdown', async () => {
     const f = await fixture();
     const first = await f.server.restartServer(f.options);

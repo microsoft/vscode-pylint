@@ -35,6 +35,7 @@ export const PYLINT_TOOL_CONFIG: ToolConfig = {
         },
         ignorePatterns: [],
         lintOnChange: false,
+        extraPaths: [],
     },
     trackedSettings: [
         'args',
@@ -47,5 +48,6 @@ export const PYLINT_TOOL_CONFIG: ToolConfig = {
         'showNotifications',
         'ignorePatterns',
         'lintOnChange',
+        'extraPaths',
     ],
 };
